@@ -3,12 +3,19 @@
   "granularity": "standard",
   "parallelization": true,
   "commit_docs": true,
-  "model_profile": "budget",
+  "model_profile": "custom",
+  "custom_models": {
+    "researcher": "kimi-k2.5",
+    "synthesizer": "claude-sonnet-4-20250514-v1",
+    "roadmapper": "gemini-3-pro-preview",
+    "deep_reasoning": "claude-sonnet-4-20250514-v1",
+    "default": "kimi-k2.5"
+  },
   "workflow": {
     "research": true,
     "plan_check": true,
     "verifier": true,
     "nyquist_validation": true,
-    "auto_advance": false
+    "auto_advance": true
   }
 }
