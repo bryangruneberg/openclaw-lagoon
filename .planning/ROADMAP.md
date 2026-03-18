@@ -45,6 +45,16 @@ Enable developers to build and run OpenClaw from source with custom patches appl
 | BUILD-03 | Clone OpenClaw from GitHub at specified tag | High | 2h | Source code cloned to /app/openclaw |
 | BUILD-04 | Copy patch files from `patches/` directory into build context | High | 1h | Patches directory copied during build |
 
+### Phase 1 Plans
+
+| Plan | File | Wave | Objective | Requirements |
+|------|------|------|-----------|--------------|
+| 01 | 01-01-PLAN.md | 1 | Create Dockerfile.dev with build arguments | BUILD-01, BUILD-02 |
+| 02 | 01-02-PLAN.md | 2 | Add git clone logic and patches directory support | BUILD-03, BUILD-04 |
+| 03 | 01-03-PLAN.md | 2 | Install build dependencies and configure pnpm | BUILD-04 |
+
+**Plans:** 3 plans in 2 waves
+
 ### Phase 1 Milestones
 
 | Milestone | Target Date | Key Deliverables | Exit Criteria |
