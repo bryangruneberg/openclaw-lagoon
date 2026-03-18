@@ -87,6 +87,29 @@ RUN chmod +x /bin/fix-permissions /lagoon/entrypoints.sh && \
 # Fix permissions on home directory for OpenShift compatibility
 RUN fix-permissions /home
 
+# Copy patches from build context
+# Directory may be empty - Phase 2 will handle patch application
+# The "|| true" ensures build continues even if patches/ doesn't exist
+COPY patches/ /patches/ 2>/dev/null || true
+
+# Ensure patches directory exists with proper ownership
+RUN mkdir -p /patches && \
+    chown -R openclaw:root /patches && \
+    chmod -R g+w /patches
+
+# Clone OpenClaw from GitHub at specified version
+# Using --depth 1 for shallow clone (faster, we don't need full history)
+# Using --branch to checkout specific tag or branch
+RUN git clone --depth 1 --branch ${OPENCLAW_VERSION} \
+    https://github.com/openclaw/openclaw.git /src/openclaw || \
+    (echo "Warning: Could not clone tag ${OPENCLAW_VERSION}, trying as branch" && \
+     git clone --depth 1 --single-branch --branch ${OPENCLAW_VERSION} \
+     https://github.com/openclaw/openclaw.git /src/openclaw)
+
+# Set proper ownership after clone
+RUN chown -R openclaw:root /src/openclaw && \
+    chmod -R g+w /src/openclaw
+
 # Environment variables matching production patterns
 # - HOME=/home: User home directory
 # - NODE_ENV=development: Different from production
@@ -107,30 +130,10 @@ ENV HOME=/home \
     TMP=/tmp \
     BASH_ENV=/home/.bashrc
 
-# Set working directory for source operations
-WORKDIR /src/openclaw
-
 # Expose the gateway port
 EXPOSE 3000
 
 # Switch to openclaw user for security
-# Note: Scripts above run as root during build, but container runs as openclaw
-USER openclaw
-
-# Clone OpenClaw from GitHub at specified version
-# Using --depth 1 for shallow clone (faster, we don't need full history)
-# Using --branch to checkout specific tag or branch
-RUN git clone --depth 1 --branch ${OPENCLAW_VERSION} \
-    https://github.com/openclaw/openclaw.git /src/openclaw || \
-    (echo "Warning: Could not clone tag ${OPENCLAW_VERSION}, trying as branch" && \
-     git clone --depth 1 --single-branch --branch ${OPENCLAW_VERSION} \
-     https://github.com/openclaw/openclaw.git /src/openclaw)
-
-# Set proper ownership after clone
-RUN chown -R openclaw:root /src/openclaw && \
-    chmod -R g+w /src/openclaw
-
-# Switch back to openclaw user
 USER openclaw
 
 # Set working directory to cloned source
