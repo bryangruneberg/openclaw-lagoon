@@ -10,7 +10,7 @@
 - [x] **BUILD-01**: Create `Dockerfile.dev` (or `Builder.dockerfile`) separate from production Dockerfile
 - [x] **BUILD-02**: Support configurable OpenClaw version via Docker build argument (`OPENCLAW_VERSION`)
 - [ ] **BUILD-03**: Clone OpenClaw from GitHub at specified tag/version during Docker build
-- [ ] **BUILD-04**: Copy patch files from `patches/` directory into build context
+- [x] **BUILD-04**: Copy patch files from `patches/` directory into build context
 - [ ] **BUILD-05**: Apply patches using `git apply` or `patch` command before building
 - [ ] **BUILD-06**: Build OpenClaw from patched source using npm/pnpm
 - [ ] **BUILD-07**: Handle patch application failures with clear error messages
@@ -71,7 +71,7 @@
 | BUILD-01 | Phase 1 | Complete |
 | BUILD-02 | Phase 1 | Complete |
 | BUILD-03 | Phase 1 | Pending |
-| BUILD-04 | Phase 1 | Pending |
+| BUILD-04 | Phase 1 | Complete |
 | BUILD-05 | Phase 2 | Pending |
 | BUILD-06 | Phase 2 | Pending |
 | BUILD-07 | Phase 2 | Pending |
