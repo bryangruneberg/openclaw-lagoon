@@ -1,6 +1,49 @@
-# Exclude env files from build context (never bake into images)
-.env
-
-# Git and local data
+# Git
 .git
-.local
+.gitignore
+
+# Node.js
+node_modules
+npm-debug.log
+yarn-error.log
+
+# Build artifacts
+dist
+build
+.cache
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Testing
+coverage
+.nyc_output
+
+# Documentation (not needed in build)
+*.md
+!README.md
+docs/
+
+# Planning (not needed in build)
+.planning/
+
+# Environment files (security)
+.env
+.env.*
+!.env.example
+
+# Docker files (avoid recursive)
+Dockerfile*
+docker-compose*
+.docker/
+
+# Logs
+*.log
+logs/
