@@ -1,0 +1,15 @@
+# Example: Hello World Patch
+# Purpose: Demonstrates basic patch format by adding a comment to a configuration file
+# This is a simple example showing the unified diff format structure
+#
+# To use: Copy this to patches/01-hello-world.patch and rebuild
+
+--- a/package.json
++++ b/package.json
+@@ -1,5 +1,6 @@
+ {
+   "name": "openclaw",
++  "_comment": "Patched by OpenClaw Development Container - Hello World!",
+   "version": "0.1.0",
+   "description": "OpenClaw Gateway",
+   "type": "module"

@@ -1,0 +1,32 @@
+# Example: Add Logging Patch
+# Purpose: Demonstrates a practical patch by adding debug logging to the gateway startup
+# This shows multi-line changes and adding new functionality
+#
+# To use: Copy this to patches/02-add-logging.patch and rebuild
+# Note: This example assumes src/index.ts exists - adjust path as needed for actual source
+
+--- a/src/index.ts
++++ b/src/index.ts
+@@ -10,6 +10,12 @@
+  * Main entry point for OpenClaw gateway
+  */
+ export async function main() {
++  // Development logging - added via patch
++  console.log('[DEBUG] OpenClaw Gateway starting...');
++  console.log(`[DEBUG] NODE_ENV: ${process.env.NODE_ENV}`);
++  console.log(`[DEBUG] Port: ${process.env.OPENCLAW_GATEWAY_PORT || 3000}`);
++  console.log(`[DEBUG] Timestamp: ${new Date().toISOString()}`);
++
+   const gateway = new Gateway();
+   await gateway.initialize();
+   await gateway.start();
+@@ -20,6 +26,9 @@
+   console.log('Gateway initialized and running');
+ }
+
++// Development hook - log when module loads
++console.log('[DEBUG] Gateway module loaded');
++
+ // Start the gateway
+ if (require.main === module) {
+   main().catch((error) => {
