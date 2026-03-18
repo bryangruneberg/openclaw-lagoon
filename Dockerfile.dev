@@ -65,6 +65,28 @@ RUN chown -R openclaw:root /home /src /patches /lagoon && \
 # Install pnpm globally (required by OpenClaw skills)
 RUN npm install -g pnpm
 
+# Copy Lagoon utility scripts from .lagoon/ directory
+# These provide the entrypoint system and permission management
+COPY .lagoon/fix-permissions /bin/fix-permissions
+COPY .lagoon/entrypoints.sh /lagoon/entrypoints.sh
+COPY .lagoon/bashrc /home/.bashrc
+
+# Copy Lagoon entrypoint scripts (these set up SSH keys and amazee.ai config)
+# 05-ssh-key.sh: Automated SSH key setup for container
+# 50-shell-config.sh: Custom bash prompt with branding
+# 60-amazeeai-config.sh: Model discovery from amazee.ai
+COPY .lagoon/05-ssh-key.sh /lagoon/entrypoints/05-ssh-key.sh
+COPY .lagoon/50-shell-config.sh /lagoon/entrypoints/50-shell-config.sh
+COPY .lagoon/60-amazeeai-config.sh /lagoon/entrypoints/60-amazeeai-config.sh
+COPY .lagoon/ssh_config /etc/ssh/ssh_config
+
+# Make scripts executable (must be done as root before USER switch)
+RUN chmod +x /bin/fix-permissions /lagoon/entrypoints.sh && \
+    chmod +x /lagoon/entrypoints/*.sh
+
+# Fix permissions on home directory for OpenShift compatibility
+RUN fix-permissions /home
+
 # Environment variables matching production patterns
 # - HOME=/home: User home directory
 # - NODE_ENV=development: Different from production
@@ -92,9 +114,12 @@ WORKDIR /src/openclaw
 EXPOSE 3000
 
 # Switch to openclaw user for security
+# Note: Scripts above run as root during build, but container runs as openclaw
 USER openclaw
 
-# Use tini as init system with bash as default command
-# This provides proper signal handling and zombie process reaping
-ENTRYPOINT ["/usr/bin/tini", "--"]
+# Use Lagoon entrypoint system with tini as init
+# tini handles signal forwarding and zombie reaping
+# entrypoints.sh sources all scripts in /lagoon/entrypoints/ in order
+# Default CMD is bash for development interactive use
+ENTRYPOINT ["/usr/bin/tini", "--", "/lagoon/entrypoints.sh"]
 CMD ["bash"]
