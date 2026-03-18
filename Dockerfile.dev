@@ -84,6 +84,11 @@ COPY .lagoon/50-shell-config.sh /lagoon/entrypoints/50-shell-config.sh
 COPY .lagoon/60-amazeeai-config.sh /lagoon/entrypoints/60-amazeeai-config.sh
 COPY .lagoon/ssh_config /etc/ssh/ssh_config
 
+# Copy patch application script for build-time use
+# This script applies patches from /patches to /src/openclaw during build
+COPY .lagoon/apply-patches.sh /lagoon/apply-patches.sh
+RUN chmod +x /lagoon/apply-patches.sh
+
 # Make scripts executable (must be done as root before USER switch)
 RUN chmod +x /bin/fix-permissions /lagoon/entrypoints.sh && \
     chmod +x /lagoon/entrypoints/*.sh
@@ -114,6 +119,11 @@ RUN git clone --depth 1 --branch ${OPENCLAW_VERSION} \
 # Set proper ownership after clone
 RUN chown -R openclaw:root /src/openclaw && \
     chmod -R g+w /src/openclaw
+
+# Apply patches to OpenClaw source
+# Must run as root to modify /src/openclaw, before switching to openclaw user
+# Build will fail immediately if patches fail (fail-fast behavior)
+RUN /lagoon/apply-patches.sh
 
 # Environment variables matching production patterns
 # - HOME=/home: User home directory
@@ -151,6 +161,11 @@ RUN pnpm install
 
 # Verify pnpm installation
 RUN pnpm --version
+
+# Build OpenClaw from patched source
+# This creates the compiled binary in the image
+# Must run after pnpm install (dependencies needed) and after patches applied
+RUN pnpm build
 
 # Use Lagoon entrypoint system with tini as init
 # tini handles signal forwarding and zombie reaping
