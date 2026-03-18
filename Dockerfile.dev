@@ -147,6 +147,11 @@ USER openclaw
 # Set working directory to cloned source
 WORKDIR /src/openclaw
 
+# Install OpenClaw dependencies using pnpm
+# Using pnpm for faster, more efficient installs
+# This validates that pnpm is properly configured and can install dependencies
+RUN pnpm install
+
 # Use Lagoon entrypoint system with tini as init
 # tini handles signal forwarding and zombie reaping
 # entrypoints.sh sources all scripts in /lagoon/entrypoints/ in order
