@@ -50,7 +50,7 @@ Enable developers to build and run OpenClaw from source with custom patches appl
 | Plan | File | Wave | Objective | Requirements |
 |------|------|------|-----------|--------------|
 | 01 | 3/3 | Complete    | 2026-03-18 | BUILD-01, BUILD-02 |
-| 02 | 01-02-PLAN.md | 2 | Add git clone logic and patches directory support | BUILD-03, BUILD-04 |
+| 02 | 01-02-PLAN.md | Complete    | 2026-03-18 | BUILD-03, BUILD-04 |
 | 03 | 01-03-PLAN.md | 2 | Install build dependencies and configure pnpm | BUILD-04 |
 
 **Plans:** 3 plans in 2 waves
@@ -145,6 +145,15 @@ Enable developers to build and run OpenClaw from source with custom patches appl
 | WORK-02 | Document patch naming conventions | Medium | 1h | Naming convention documented with examples |
 | WORK-03 | Provide example patch files | Medium | 2h | 2+ example patches in examples/ or patches/examples/ |
 | WORK-04 | Document debugging and troubleshooting | Medium | 2h | Troubleshooting section in README |
+
+### Phase 3 Plans
+
+| Plan | File | Wave | Objective | Requirements |
+|------|------|------|-----------|--------------|
+| 01 | 03-01-PLAN.md | 1 | Create docker-compose.dev.yml with service config, ports, volumes, and environment variables | BUILD-08, INT-02, INT-03, INT-04 |
+| 02 | 03-02-PLAN.md | 2 | Create example patches and update README with development workflow documentation | WORK-01, WORK-02, WORK-03, WORK-04, INT-01 |
+
+**Plans:** 2 plans in 2 waves
 
 ### Phase 3 Milestones
 
