@@ -1,0 +1,76 @@
+# OpenClaw Development Container - Docker Compose Configuration
+#
+# This file orchestrates the OpenClaw development container for local development.
+# It builds from Dockerfile.dev and mounts local directories for easy development.
+#
+# Usage:
+#   # Build and start the development container:
+#   docker-compose -f docker-compose.dev.yml up --build
+#
+#   # Start without rebuilding (faster on subsequent runs):
+#   docker-compose -f docker-compose.dev.yml up
+#
+#   # Run in detached mode:
+#   docker-compose -f docker-compose.dev.yml up -d
+#
+#   # Stop the container:
+#   docker-compose -f docker-compose.dev.yml down
+#
+#   # Access the container shell:
+#   docker-compose -f docker-compose.dev.yml exec openclaw-gateway bash
+#
+# Prerequisites:
+#   - Docker and Docker Compose installed
+#   - .env file created from .env.example with your API keys
+#   - patches/ directory exists (can be empty)
+
+services:
+  openclaw-gateway:
+    platform: linux/amd64
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+      args:
+        # Specify OpenClaw version to build (tag, branch, or commit)
+        # Defaults to 'main' if not specified
+        OPENCLAW_VERSION: ${OPENCLAW_VERSION:-main}
+    user: "10000"
+    env_file:
+      - .env
+    volumes:
+      # Persistence for OpenClaw data (models, config, etc.)
+      # Matches production pattern
+      - ./.local:/home/.openclaw
+
+      # Mount patches directory for easy editing
+      # Changes to patches are applied on next rebuild
+      - ./patches:/patches
+
+      # Mount SSH keys for Git operations (optional, read-only)
+      # Allows container to access private repositories
+      - ~/.ssh:/home/.ssh:ro
+
+      # Mount local source for development (optional)
+      # Uncomment for live development without rebuilding
+      # - ./src:/src/openclaw:ro
+    ports:
+      # Gateway API exposed on host port 3000
+      # Change first number to use different host port (e.g., "3001:3000")
+      - "3000:3000"
+    labels:
+      # Lagoon integration labels (maintain compatibility with production)
+      lagoon.type: node-persistent
+      lagoon.persistent: /home/.openclaw
+    environment:
+      # Development environment mode
+      # Enables debug logging and development features
+      NODE_ENV: development
+
+      # Ensure HOME is set correctly for the openclaw user
+      HOME: /home
+
+      # Optional: Enable verbose logging for debugging
+      # DEBUG: "*"
+
+      # Optional: Custom temp directory
+      TMPDIR: /tmp
