@@ -148,10 +148,10 @@ Enable developers to build and run OpenClaw from source with custom patches appl
 
 ### Phase 3 Plans
 
-| Plan | File | Wave | Objective | Requirements |
-|------|------|------|-----------|--------------|
-| 01 | 03-01-PLAN.md | 1 | Create docker-compose.dev.yml with service config, ports, volumes, and environment variables | BUILD-08, INT-02, INT-03, INT-04 |
-| 02 | 03-02-PLAN.md | 2 | Create example patches and update README with development workflow documentation | WORK-01, WORK-02, WORK-03, WORK-04, INT-01 |
+| Plan | File | Wave | Objective | Requirements | Status |
+|------|------|------|-----------|--------------|--------|
+| 01 | 03-01-PLAN.md | 1 | Create docker-compose.dev.yml with service config, ports, volumes, and environment variables | BUILD-08, INT-02, INT-03, INT-04 | ✅ Complete |
+| 02 | 03-02-PLAN.md | 2 | Create example patches and update README with development workflow documentation | WORK-01, WORK-02, WORK-03, WORK-04, INT-01 | ✅ Complete |
 
 **Plans:** 2 plans in 2 waves
 
