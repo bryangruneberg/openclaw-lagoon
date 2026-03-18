@@ -406,6 +406,273 @@ docker-compose down
   - Git repository access (if SSH key is configured)
 - Perfect for testing changes to configuration scripts, entrypoints, or Dockerfile modifications
 
+## Development Workflow
+
+The OpenClaw development container enables a patch-based development workflow. This allows you to modify OpenClaw's behavior by creating patch files that are automatically applied during the Docker build process.
+
+### Quick Start
+
+Get a development environment running in one command:
+
+**Prerequisites:**
+- Docker 20.10+ and Docker Compose 2.0+
+- Git
+- A copy of this repository
+
+**1. Set up environment:**
+
+```bash
+cp .env.example .env
+# Edit .env and add your AMAZEEAI_API_KEY
+```
+
+**2. Start the development container:**
+
+```bash
+docker-compose -f docker-compose.dev.yml up --build
+```
+
+This single command will:
+- Build the development image (first run takes 5-10 minutes)
+- Clone OpenClaw source from GitHub
+- Apply any patches from the `patches/` directory
+- Install dependencies and build OpenClaw
+- Start the gateway on http://localhost:3000
+
+**3. Access the dashboard:**
+
+Once running, connect to the container to get the dashboard URL:
+
+```bash
+docker-compose -f docker-compose.dev.yml exec openclaw-gateway bash
+```
+
+The terminal will display a URL with an authentication token. Copy and open it in your browser.
+
+**4. Stop the container:**
+
+```bash
+docker-compose -f docker-compose.dev.yml down
+```
+
+### Patch-Based Development
+
+The development workflow follows an **edit-patch-rebuild-test** iteration loop:
+
+1. **Edit** - Modify patch files in the `patches/` directory
+2. **Rebuild** - Run `docker-compose -f docker-compose.dev.yml up --build`
+3. **Test** - Verify your changes work as expected
+4. **Repeat** - Iterate until satisfied
+
+This approach has several advantages:
+- **Version controlled** - Patches are tracked in Git
+- **Reproducible** - Same patches applied every build
+- **Shareable** - Easy to share modifications with others
+- **Non-destructive** - Original source remains untouched
+
+#### The Iteration Loop
+
+```bash
+# Edit your patch file
+vim patches/01-my-change.patch
+
+# Rebuild with changes applied
+docker-compose -f docker-compose.dev.yml up --build
+
+# Test the result
+curl http://localhost:3000/status
+
+# Repeat as needed
+```
+
+See [patches/examples/](patches/examples/) for example patches you can use as templates.
+
+### Patch Naming Conventions
+
+Patches are applied in alphabetical order. Follow these naming conventions:
+
+| Pattern | Purpose | Example |
+|---------|---------|---------|
+| `01-*.patch` | Early patches (configuration, dependencies) | `01-fix-typo.patch` |
+| `02-*.patch` | Feature patches | `02-add-logging.patch` |
+| `NN-*.patch` | Later patches (build modifications) | `99-custom-config.patch` |
+
+**Guidelines:**
+- Use numbered prefixes (`01-`, `02-`, etc.) to control application order
+- Use descriptive names with hyphens
+- Both `.patch` and `.diff` extensions are supported
+- Keep patches focused on single concerns
+- Number gaps allow inserting patches later
+
+**Examples:**
+```
+patches/
+├── 01-update-dependencies.patch
+├── 02-add-custom-skill.patch
+├── 03-configure-logging.patch
+└── examples/
+    ├── 01-hello-world.patch
+    └── 02-add-logging.patch
+```
+
+### Creating Patches
+
+You can create patches using several methods:
+
+#### Method 1: Manual Patch Writing
+
+For simple changes, write the patch directly using unified diff format:
+
+```diff
+--- a/src/config.ts
++++ b/src/config.ts
+@@ -10,7 +10,7 @@
+   port: 3000,
+-  logLevel: 'info',
++  logLevel: 'debug',
+   timeout: 30000
+ }
+```
+
+#### Method 2: Using Git Diff
+
+For complex changes, use Git to generate patches:
+
+```bash
+# Clone OpenClaw separately
+git clone https://github.com/openclaw/openclaw.git /tmp/openclaw
+cd /tmp/openclaw
+
+# Make your changes
+vim src/some-file.ts
+
+# Generate the patch
+git diff > ../my-project/patches/01-my-change.patch
+
+# Or for staged changes
+git diff --cached > ../my-project/patches/01-my-change.patch
+```
+
+#### Method 3: Copy and Modify Examples
+
+Start with an example from [patches/examples/](patches/examples/):
+
+```bash
+cp patches/examples/02-add-logging.patch patches/01-my-logging.patch
+vim patches/01-my-logging.patch
+```
+
+**Important Notes:**
+- Patches are applied during the **build phase**, not at runtime
+- You must rebuild the container (`--build` flag) for patch changes to take effect
+- Patches must be valid unified diff format
+- File paths in patches should be relative to the OpenClaw source root
+
+### Troubleshooting
+
+#### Build Fails
+
+**Symptom:** `docker-compose up --build` fails during patch application
+
+**Solutions:**
+1. **Check patch syntax** - Ensure valid unified diff format (`---`, `+++`, `@@` lines)
+2. **Verify file paths** - Paths must match files in OpenClaw source
+3. **Check OpenClaw version** - Patches may need updating for newer versions
+4. **View build logs** - Run without `-d` to see full output:
+   ```bash
+   docker-compose -f docker-compose.dev.yml up --build
+   ```
+
+#### Port 3000 Already in Use
+
+**Symptom:** Error binding to port 3000
+
+**Solution:** Change the host port in `docker-compose.dev.yml`:
+
+```yaml
+ports:
+  - "3001:3000"  # Use 3001 on host instead
+```
+
+Then access at http://localhost:3001
+
+#### Changes Not Applied
+
+**Symptom:** Edited patches but changes don't appear
+
+**Solution:** You must use the `--build` flag to rebuild the image:
+
+```bash
+# This reuses the cached image (patches not re-applied)
+docker-compose -f docker-compose.dev.yml up
+
+# This rebuilds with new patches
+docker-compose -f docker-compose.dev.yml up --build
+```
+
+#### Permission Errors
+
+**Symptom:** Permission denied errors during build
+
+**Solutions:**
+1. Ensure Docker daemon is running
+2. Check file permissions on `patches/` directory:
+   ```bash
+   chmod 755 patches/
+   chmod 644 patches/*.patch
+   ```
+3. On Linux, you may need to add your user to the docker group:
+   ```bash
+   sudo usermod -aG docker $USER
+   # Log out and back in for changes to take effect
+   ```
+
+#### Verify Patches Were Applied
+
+Check the build output for patch application messages:
+
+```
+[apply-patches] Starting patch application...
+[apply-patches] Found 2 patch(es) to apply
+[apply-patches] [1/2] Processing 01-hello-world.patch
+[apply-patches] Applying: 01-hello-world.patch
+[apply-patches] ✓ 01-hello-world.patch applied successfully
+[apply-patches] [2/2] Processing 02-add-logging.patch
+[apply-patches] Applying: 02-add-logging.patch
+[apply-patches] ✓ 02-add-logging.patch applied successfully
+[apply-patches] ✓ All patches applied successfully
+```
+
+If you don't see these messages, the patches directory may be empty or the build used a cached layer.
+
+### amazee.ai Integration
+
+The development container includes full amazee.ai model discovery, identical to production:
+
+1. **Environment variables** loaded from `.env` file:
+   - `AMAZEEAI_BASE_URL`
+   - `AMAZEEAI_API_KEY`
+   - `AMAZEEAI_DEFAULT_MODEL`
+
+2. **Automatic discovery** on container startup via `.lagoon/60-amazeeai-config.sh`
+
+3. **Verify integration** by checking container logs:
+
+```bash
+docker-compose -f docker-compose.dev.yml logs openclaw-gateway | grep amazeeai-config
+```
+
+Expected output:
+```
+[amazeeai-config] Discovering models from: https://llm.us104.amazee.ai
+[amazeeai-config] Discovered 5 models:
+[amazeeai-config]   - claude-4-5-sonnet
+[amazeeai-config]   - claude-4-opus
+[amazeeai-config] Set default model to: amazeeai/claude-4-5-sonnet
+```
+
+All discovered models will be available in the OpenClaw model picker.
+
 ## Architecture
 
 This deployment uses a multi-stage Docker build:
