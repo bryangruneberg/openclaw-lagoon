@@ -1,0 +1,100 @@
+# Development Dockerfile for OpenClaw Lagoon
+# 
+# This Dockerfile creates a development container that can clone and build
+# OpenClaw from source, while maintaining parity with production patterns.
+#
+# Key differences from production Dockerfile:
+# - Single-stage build (simpler for development)
+# - Includes build tools (git, build-essential) in final image
+# - Supports patch application via /patches directory
+# - NODE_ENV=development instead of production
+#
+# Build arguments:
+#   OPENCLAW_VERSION - Version of OpenClaw to install (default: 2026.3.8)
+#
+# Test commands:
+#   docker build -f Dockerfile.dev -t openclaw-dev:test .
+#   docker run --rm openclaw-dev:test id openclaw
+#   docker run --rm openclaw-dev:test ls -la /lagoon/entrypoints/
+
+FROM node:22-bookworm
+
+# Build argument for configurable OpenClaw version
+ARG OPENCLAW_VERSION=2026.3.8
+
+# Install system packages in single RUN layer to minimize image size
+# - git: Required for cloning OpenClaw source
+# - tini: Init system for proper signal handling
+# - bash, curl: Basic utilities for development
+# - openssh-client: SSH support for git operations
+# - build-essential: Build tools for compiling native modules if needed
+RUN apt-get update && apt-get install -y \
+    git \
+    tini \
+    bash \
+    curl \
+    openssh-client \
+    build-essential \
+    jq \
+    procps \
+    && rm -rf /var/lib/apt/lists/*
+
+# Use bash as default shell for consistency with production
+RUN ln -sf /bin/bash /bin/sh
+
+# Create the openclaw user matching production UID/GID pattern
+# - UID 10000: Matches production for parity
+# - GID 0: root group for OpenShift compatibility
+# - Groups openclaw: Additional group membership
+RUN groupadd --gid 10000 openclaw && \
+    useradd --uid 10000 --gid 0 --groups openclaw --home-dir /home --shell /bin/bash --no-create-home openclaw
+
+# Create directory structure
+# - /src/openclaw: Where OpenClaw source will be cloned
+# - /patches: Directory for patches to apply to source
+# - /lagoon/entrypoints: Lagoon integration scripts
+# - /home/.openclaw: Workspace directory (matches production)
+# - /lagoon/bin: Lagoon utilities
+RUN mkdir -p /src/openclaw /patches /lagoon/entrypoints /lagoon/bin /home/.openclaw
+
+# Set initial permissions
+# Group writable for OpenShift (runs as random UID in root group)
+RUN chown -R openclaw:root /home /src /patches /lagoon && \
+    chmod -R g+w /home /src /patches /lagoon
+
+# Install pnpm globally (required by OpenClaw skills)
+RUN npm install -g pnpm
+
+# Environment variables matching production patterns
+# - HOME=/home: User home directory
+# - NODE_ENV=development: Different from production
+# - OPENCLAW_GATEWAY_PORT=3000: Gateway listens on this port
+# - PNPM_HOME: pnpm store location
+# - PATH: Include pnpm and npm global binaries
+ENV HOME=/home \
+    NODE_ENV=development \
+    OPENCLAW_GATEWAY_PORT=3000 \
+    OPENCLAW_NO_RESPAWN=1 \
+    PNPM_HOME=/home/.local/share/pnpm \
+    npm_config_cache=/tmp/.npm \
+    npm_config_prefix=/home/.openclaw/npm \
+    NODE_COMPILE_CACHE=/tmp/openclaw-compile-cache \
+    PATH="/home/.openclaw/npm/bin:/home/.local/share/pnpm:$PATH" \
+    LAGOON=openclaw-dev \
+    TMPDIR=/tmp \
+    TMP=/tmp \
+    BASH_ENV=/home/.bashrc
+
+# Set working directory for source operations
+WORKDIR /src/openclaw
+
+# Expose the gateway port
+EXPOSE 3000
+
+# Switch to openclaw user for security
+USER openclaw
+
+# Use tini as init system with bash as default command
+# This provides proper signal handling and zombie process reaping
+ENTRYPOINT ["/usr/bin/tini", "--"]
+CMD ["bash"]
