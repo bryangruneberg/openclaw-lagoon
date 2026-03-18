@@ -197,7 +197,7 @@ Enable developers to build and run OpenClaw from source with custom patches appl
 | 01 | 04-01-PLAN.md | 1 | Create test suite for patch application and Docker build validation | TEST-01, TEST-02 | Ready |
 | 02 | 04-02-PLAN.md | 1 | Add amazee.ai integration testing to test suite | TEST-03 | Ready |
 | 03 | 04-03-PLAN.md | 2 | Create DEVELOPMENT.md with testing guide and architecture documentation | TEST-01, TEST-02, TEST-03 | Ready |
-| 04 | 04-04-PLAN.md | 2 | Final review, requirements update, and artifact verification | TEST-01, TEST-02, TEST-03 | Ready |
+| 04 | 1/4 | In Progress|  | TEST-01, TEST-02, TEST-03 | Ready |
 
 **Plans:** 4 plans in 2 waves
 
