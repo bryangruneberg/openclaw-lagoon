@@ -117,6 +117,25 @@ EXPOSE 3000
 # Note: Scripts above run as root during build, but container runs as openclaw
 USER openclaw
 
+# Clone OpenClaw from GitHub at specified version
+# Using --depth 1 for shallow clone (faster, we don't need full history)
+# Using --branch to checkout specific tag or branch
+RUN git clone --depth 1 --branch ${OPENCLAW_VERSION} \
+    https://github.com/openclaw/openclaw.git /src/openclaw || \
+    (echo "Warning: Could not clone tag ${OPENCLAW_VERSION}, trying as branch" && \
+     git clone --depth 1 --single-branch --branch ${OPENCLAW_VERSION} \
+     https://github.com/openclaw/openclaw.git /src/openclaw)
+
+# Set proper ownership after clone
+RUN chown -R openclaw:root /src/openclaw && \
+    chmod -R g+w /src/openclaw
+
+# Switch back to openclaw user
+USER openclaw
+
+# Set working directory to cloned source
+WORKDIR /src/openclaw
+
 # Use Lagoon entrypoint system with tini as init
 # tini handles signal forwarding and zombie reaping
 # entrypoints.sh sources all scripts in /lagoon/entrypoints/ in order
