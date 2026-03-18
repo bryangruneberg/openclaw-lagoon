@@ -1,0 +1,9 @@
+# Test fixture: Invalid patch for OpenClaw test suite
+# This patch targets a non-existent file and should fail
+# Expected behavior: Patch application should return exit code 1
+# Test: scripts/test.sh validates graceful failure with clear error
+--- a/nonexistent-file-that-does-not-exist.txt
++++ b/nonexistent-file-that-does-not-exist.txt
+@@ -1 +1 @@
+-old-content
++new-content

@@ -1,0 +1,13 @@
+# Test fixture: Valid patch for OpenClaw test suite
+# This patch adds a test marker to package.json
+# Expected behavior: Applies cleanly to OpenClaw source
+# Test: scripts/test.sh validates successful application
+--- a/package.json
++++ b/package.json
+@@ -1,5 +1,6 @@
+ {
+   "name": "openclaw",
++  "_test_patch": "applied",
+   "version": "0.1.0",
+   "type": "module"
+ }
