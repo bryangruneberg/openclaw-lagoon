@@ -1,0 +1,11 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "permission": {
+    "read": {
+      "/home/bryan/Projects/bryboxy-openclaw-lagoon/.opencode/get-shit-done/*": "allow"
+    },
+    "external_directory": {
+      "/home/bryan/Projects/bryboxy-openclaw-lagoon/.opencode/get-shit-done/*": "allow"
+    }
+  }
+}
