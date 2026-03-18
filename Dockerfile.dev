@@ -63,7 +63,14 @@ RUN chown -R openclaw:root /home /src /patches /lagoon && \
     chmod -R g+w /home /src /patches /lagoon
 
 # Install pnpm globally (required by OpenClaw skills)
-RUN npm install -g pnpm
+# Using npm to install pnpm, then configure it with proper store location
+RUN npm install -g pnpm && \
+    pnpm config set store-dir /home/.local/share/pnpm-store
+
+# Create pnpm store directory with proper permissions
+RUN mkdir -p /home/.local/share/pnpm-store && \
+    chown -R openclaw:root /home/.local && \
+    chmod -R g+w /home/.local
 
 # Copy Lagoon utility scripts from .lagoon/ directory
 # These provide the entrypoint system and permission management
