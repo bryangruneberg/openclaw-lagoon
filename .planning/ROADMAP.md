@@ -94,6 +94,15 @@ Enable developers to build and run OpenClaw from source with custom patches appl
 | PATCH-04 | Log patch application status during build | Medium | 1h | Build output shows patch success/failure |
 | PATCH-05 | Continue build if patches directory is empty | Medium | 1h | No error when patches/ is empty or missing |
 
+### Phase 2 Plans
+
+| Plan | File | Wave | Objective | Requirements |
+|------|------|------|-----------|--------------|
+| 01 | 02-01-PLAN.md | 1 | Create patch application script with validation and error handling | BUILD-05, BUILD-07, PATCH-01, PATCH-02, PATCH-03, PATCH-04, PATCH-05 |
+| 02 | 02-02-PLAN.md | 2 | Integrate patch script with Dockerfile.dev and add OpenClaw build | BUILD-06, BUILD-07 |
+
+**Plans:** 2 plans in 2 waves
+
 ### Phase 2 Milestones
 
 | Milestone | Target Date | Key Deliverables | Exit Criteria |
