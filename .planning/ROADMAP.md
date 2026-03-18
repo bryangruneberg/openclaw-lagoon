@@ -49,7 +49,7 @@ Enable developers to build and run OpenClaw from source with custom patches appl
 
 | Plan | File | Wave | Objective | Requirements |
 |------|------|------|-----------|--------------|
-| 01 | 3/3 | Complete   | 2026-03-18 | BUILD-01, BUILD-02 |
+| 01 | 3/3 | Complete    | 2026-03-18 | BUILD-01, BUILD-02 |
 | 02 | 01-02-PLAN.md | 2 | Add git clone logic and patches directory support | BUILD-03, BUILD-04 |
 | 03 | 01-03-PLAN.md | 2 | Install build dependencies and configure pnpm | BUILD-04 |
 
