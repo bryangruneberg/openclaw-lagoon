@@ -1,0 +1,17 @@
+diff --git a/src/agents/pi-embedded-runner/moonshot-stream-wrappers.ts b/src/agents/pi-embedded-runner/moonshot-stream-wrappers.ts
+index c066a168a0..2aed9b603d 100644
+--- a/src/agents/pi-embedded-runner/moonshot-stream-wrappers.ts
++++ b/src/agents/pi-embedded-runner/moonshot-stream-wrappers.ts
+@@ -66,6 +66,12 @@ export function shouldApplyMoonshotPayloadCompat(params: {
+     return true;
+   }
+ 
++  // AmazeeAI acts as a proxy provider and proxies Kimi models like `kimi-k2.5`.
++  // These models share the same payload restrictions as native Moonshot endpoints.
++  if (normalizedProvider === "amazeeai" && normalizedModelId.startsWith("kimi-")) {
++    return true;
++  }
++
+   // Ollama Cloud exposes Kimi variants through OpenAI-compatible model IDs such
+   // as `kimi-k2.5:cloud`, but they still need the same payload normalization as
+   // native Moonshot endpoints when thinking/tool_choice are enabled together.
