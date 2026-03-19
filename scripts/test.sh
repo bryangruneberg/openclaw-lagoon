@@ -43,7 +43,7 @@ test_build_no_patches() {
     local test_start=$(date +%s)
     log_info "Testing Docker build with no patches..."
 
-    if docker build -f "$PROJECT_ROOT/Dockerfile.dev" \
+    if docker build --no-cache -f "$PROJECT_ROOT/Dockerfile.dev" \
         --build-arg OPENCLAW_VERSION=main \
         -t openclaw-test:no-patches \
         "$PROJECT_ROOT" > /tmp/build_no_patches.log 2>&1; then
@@ -65,7 +65,7 @@ test_build_valid_patches() {
     mkdir -p "$PROJECT_ROOT/patches"
     cp "$PROJECT_ROOT/patches/test/valid.patch" "$PROJECT_ROOT/patches/"
 
-    if docker build -f "$PROJECT_ROOT/Dockerfile.dev" \
+    if docker build --no-cache -f "$PROJECT_ROOT/Dockerfile.dev" \
         --build-arg OPENCLAW_VERSION=main \
         -t openclaw-test:valid-patches \
         "$PROJECT_ROOT" > /tmp/build_valid_patches.log 2>&1; then
@@ -73,7 +73,7 @@ test_build_valid_patches() {
         log_pass "Build with valid patches (${duration}s)"
 
         # Verify patch was applied (check build log)
-        if grep -q "valid.patch applied successfully" /tmp/build_valid_patches.log; then
+        if grep -q "✓ valid.patch applied successfully" /tmp/build_valid_patches.log; then
             log_pass "Valid patch was applied during build"
         else
             log_fail "Valid patch application not detected in build log"
@@ -96,7 +96,7 @@ test_build_invalid_patches() {
     mkdir -p "$PROJECT_ROOT/patches"
     cp "$PROJECT_ROOT/patches/test/invalid.patch" "$PROJECT_ROOT/patches/"
 
-    if docker build -f "$PROJECT_ROOT/Dockerfile.dev" \
+    if docker build --no-cache -f "$PROJECT_ROOT/Dockerfile.dev" \
         --build-arg OPENCLAW_VERSION=main \
         -t openclaw-test:invalid-patches \
         "$PROJECT_ROOT" > /tmp/build_invalid_patches.log 2>&1; then
@@ -142,7 +142,7 @@ test_amazeeai_integration() {
     local container_name="openclaw-test-amazeeai-$$"
 
     # Build with valid base (no patches needed for integration test)
-    if ! docker build -f "$PROJECT_ROOT/Dockerfile.dev" \
+    if ! docker build --no-cache -f "$PROJECT_ROOT/Dockerfile.dev" \
         --build-arg OPENCLAW_VERSION=main \
         -t openclaw-test:amazeeai \
         "$PROJECT_ROOT" > /tmp/build_amazeeai.log 2>&1; then

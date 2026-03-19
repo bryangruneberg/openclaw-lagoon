@@ -8,6 +8,7 @@
  {
    "name": "openclaw",
 +  "_test_patch": "applied",
-   "version": "0.1.0",
-   "type": "module"
- }
+   "version": "2026.3.14",
+   "description": "Multi-channel AI gateway with extensible messaging integrations",
+   "keywords": [],
+
