@@ -32,6 +32,10 @@ RUN apt-get update && apt-get install -y \
     curl \
     openssh-client \
     build-essential \
+    nano \
+    python3 \
+    python3-pip \
+    python3-venv \
     jq \
     procps \
     && rm -rf /var/lib/apt/lists/*
@@ -74,6 +78,9 @@ RUN mkdir -p /home/.local/share/pnpm-store && \
 COPY .lagoon/fix-permissions /bin/fix-permissions
 COPY .lagoon/entrypoints.sh /lagoon/entrypoints.sh
 COPY .lagoon/bashrc /home/.bashrc
+COPY .lagoon/amazeeai-bootstrap /lagoon/amazeeai-bootstrap
+COPY .lagoon/polydock_claim.sh /lagoon/polydock_claim.sh
+COPY .lagoon/polydock_post_deploy.sh /lagoon/polydock_post_deploy.sh
 
 # Copy Lagoon entrypoint scripts (these set up SSH keys and amazee.ai config)
 # 05-ssh-key.sh: Automated SSH key setup for container
@@ -90,7 +97,7 @@ COPY .lagoon/apply-patches.sh /lagoon/apply-patches.sh
 RUN chmod +x /lagoon/apply-patches.sh
 
 # Make scripts executable (must be done as root before USER switch)
-RUN chmod +x /bin/fix-permissions /lagoon/entrypoints.sh && \
+RUN chmod +x /bin/fix-permissions /lagoon/entrypoints.sh /lagoon/polydock_claim.sh /lagoon/polydock_post_deploy.sh && \
     chmod +x /lagoon/entrypoints/*.sh
 
 # Fix permissions on home directory for OpenShift compatibility
@@ -134,12 +141,13 @@ RUN /lagoon/apply-patches.sh
 ENV HOME=/home \
     NODE_ENV=development \
     OPENCLAW_GATEWAY_PORT=3000 \
-    OPENCLAW_NO_RESPAWN=1 \
-    PNPM_HOME=/home/.local/share/pnpm \
+    OPENCLAW_NO_RESPPAWN=1 \
+    XDG_DATA_HOME=/home/.openclaw/.local/share/ \
+    PNPM_HOME=/home/.openclaw/.local/share/pnpm \
     npm_config_cache=/tmp/.npm \
     npm_config_prefix=/home/.openclaw/npm \
     NODE_COMPILE_CACHE=/tmp/openclaw-compile-cache \
-    PATH="/home/.openclaw/npm/bin:/home/.local/share/pnpm:$PATH" \
+    PATH="/home/.openclaw/npm/bin:/home/.openclaw/.local/share/pnpm:$PATH" \
     LAGOON=openclaw-dev \
     TMPDIR=/tmp \
     TMP=/tmp \
@@ -170,6 +178,5 @@ RUN pnpm build
 # Use Lagoon entrypoint system with tini as init
 # tini handles signal forwarding and zombie reaping
 # entrypoints.sh sources all scripts in /lagoon/entrypoints/ in order
-# Default CMD is bash for development interactive use
 ENTRYPOINT ["/usr/bin/tini", "--", "/lagoon/entrypoints.sh"]
-CMD ["bash"]
+CMD ["openclaw", "gateway", "--bind", "lan"]
