@@ -170,6 +170,10 @@ RUN pnpm install
 # Verify pnpm installation
 RUN pnpm --version
 
+# Build Control UI assets (required for web interface)
+# This auto-installs UI deps on first run and builds the frontend
+RUN pnpm ui:build
+
 # Build OpenClaw from patched source
 # This creates the compiled binary in the image
 # Must run after pnpm install (dependencies needed) and after patches applied

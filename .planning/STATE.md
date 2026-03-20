@@ -55,8 +55,11 @@ See: .planning/PROJECT.md
 |---|-------------|------|--------|-----------|
 | 260320-8vn | Align Dockerfile.dev with Dockerfile - apply patches and build from source, keeping all same utility copying, scripts, CMD, and ENTRYPOINT | 2026-03-20 | d046c29 | [260320-8vn-align-dockerfile-dev-with-dockerfile-app](./quick/260320-8vn-align-dockerfile-dev-with-dockerfile-app/) |
 | 260320-9n5 | Fix openclaw command path issue in Dockerfile.dev - add symlink to make openclaw available in PATH after building from source | 2026-03-20 | df1bd13 | [260320-9n5-fix-openclaw-command-path-issue-in-docke](./quick/260320-9n5-fix-openclaw-command-path-issue-in-docke/) |
+| 260320-9y9 | Add pnpm ui:build to Dockerfile.dev to include Control UI assets | 2026-03-20 | 64ca72d | [260320-9y9-add-pnpm-ui-build-to-dockerfile-dev-to-i](./quick/260320-9y9-add-pnpm-ui-build-to-dockerfile-dev-to-i/) |
 
 ## Session Log
+
+- 2026-03-20: Completed quick task 260320-9y9 - Add pnpm ui:build to Dockerfile.dev to include Control UI assets
 
 - 2026-03-20: Completed quick task 260320-9n5 - Fix openclaw command path issue in Dockerfile.dev
 - 2026-03-20: Completed quick task 260320-8vn - Align Dockerfile.dev with Dockerfile
