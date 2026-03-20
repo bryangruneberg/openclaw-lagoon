@@ -175,6 +175,15 @@ RUN pnpm --version
 # Must run after pnpm install (dependencies needed) and after patches applied
 RUN pnpm build
 
+# Create symlink to make openclaw command available globally
+# The built binary is at /src/openclaw/openclaw.mjs
+# Switch to root temporarily to create symlink in /usr/local/bin
+USER root
+RUN ln -s /src/openclaw/openclaw.mjs /usr/local/bin/openclaw && \
+    chmod +x /usr/local/bin/openclaw
+# Switch back to openclaw user for security
+USER openclaw
+
 # Use Lagoon entrypoint system with tini as init
 # tini handles signal forwarding and zombie reaping
 # entrypoints.sh sources all scripts in /lagoon/entrypoints/ in order
