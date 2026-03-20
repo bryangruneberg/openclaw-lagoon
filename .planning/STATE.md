@@ -5,7 +5,7 @@ milestone_name: milestone
 current_phase: 04-testing-and-documentation
 current_plan: 01
 status: completed
-last_updated: "2026-03-18T20:24:47.055Z"
+last_updated: "2026-03-20T00:00:00.000Z"
 progress:
   total_phases: 4
   completed_phases: 4
@@ -54,9 +54,11 @@ See: .planning/PROJECT.md
 | # | Description | Date | Commit | Directory |
 |---|-------------|------|--------|-----------|
 | 260320-8vn | Align Dockerfile.dev with Dockerfile - apply patches and build from source, keeping all same utility copying, scripts, CMD, and ENTRYPOINT | 2026-03-20 | d046c29 | [260320-8vn-align-dockerfile-dev-with-dockerfile-app](./quick/260320-8vn-align-dockerfile-dev-with-dockerfile-app/) |
+| 260320-9n5 | Fix openclaw command path issue in Dockerfile.dev - add symlink to make openclaw available in PATH after building from source | 2026-03-20 | df1bd13 | [260320-9n5-fix-openclaw-command-path-issue-in-docke](./quick/260320-9n5-fix-openclaw-command-path-issue-in-docke/) |
 
 ## Session Log
 
+- 2026-03-20: Completed quick task 260320-9n5 - Fix openclaw command path issue in Dockerfile.dev
 - 2026-03-20: Completed quick task 260320-8vn - Align Dockerfile.dev with Dockerfile
 - 2026-03-18: Completed 04-02-PLAN.md - amazee.ai integration testing with model discovery validation
 - 2026-03-18: Completed 03-02-PLAN.md - Example patches and README documentation
